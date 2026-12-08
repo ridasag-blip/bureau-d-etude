@@ -2,6 +2,16 @@
 
 App web remplaçant le classeur `QUALITE_suivi_prod.xlsx`. Stack : **Next.js 14 + Supabase + Vercel**, identité visuelle alignée sur le logo Hill Solution (bleu `#1F6FA8` / vert `#4E9F3D`).
 
+## Version 3.42 — Qualité : frise du circuit, « À contrôler » qui clignote, « Modif déjà faite »
+
+Aucune migration.
+
+- Qualité : les étapes sont regroupées en 3 blocs — **1 Circuit du dossier** en frise (En file → En production → À contrôler → En vérification Q), puis les autres statuts (Audité, Retour, Modif déjà faite, Annulé, En pause), puis **2 Vues** (Mes contrôles, Tous). Tout reste cliquable pour filtrer.
+- « À contrôler » en rouge : tant qu'il reste des dossiers à contrôler, le rond pulse et un point rouge clignote (animation coupée si le poste demande moins d'animations).
+- « En vérification Q » en cyan pour bien la distinguer.
+- Le statut « Pas de modif à faire » s'affiche « **Modif déjà faite** » (tuile, badge, bouton et échange dans Mes dossiers). Le statut enregistré en base ne change pas.
+- Menu de gauche : la vague au-dessus de l'astuce du jour est complète et remontée.
+
 ## Version 3.41 — espacement Saisie, nature des versions, pastilles de retour
 
 **Migration : exécuter `supabase/migration_workflow_v38.sql` (après V37).**

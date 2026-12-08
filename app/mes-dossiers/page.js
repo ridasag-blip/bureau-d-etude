@@ -324,9 +324,9 @@ export default function MesDossiersPage() {
           : "Action impossible : " + error.message
       );
     const evt = await enregistrerEvenement(supabase, d.id, "pas_de_modif", { nom, cause: explication.trim() });
-    await ajouterEchange(supabase, d.id, nom, `Pas de modif à faire : ${explication.trim()}`);
+    await ajouterEchange(supabase, d.id, nom, `Modif déjà faite : ${explication.trim()}`);
     if (texteSaisi) setCommentaire("");
-    memoriser(d, "Pas de modif à faire", evt);
+    memoriser(d, "Modif déjà faite", evt);
     setOuvert(null);
     chargerDossiers();
   }
@@ -715,7 +715,7 @@ export default function MesDossiersPage() {
                       En attente d'info
                     </button>
                     <button className="btn-secondary" onClick={() => pasDeModif(enCours, commentaire)} title="Après consultation, rien à modifier sur ce dossier (le commentaire saisi sert d'explication)">
-                      Pas de modif à faire
+                      Modif déjà faite
                     </button>
                     {enCours.a_corriger && autoValidation && (
                       <button className="btn-success" onClick={() => validerApresRetour(enCours)} title="Après un retour : tu as corrigé, tu valides toi-même sans renvoyer au contrôle">
@@ -861,7 +861,7 @@ export default function MesDossiersPage() {
                         <td className="whitespace-nowrap text-ink/60 tabular"><DateDossier dossier={d} /></td>
                         <td>
                           <span className="nom-dossier-sm">{d.nom_dossier}</span>
-                          {d.etat === S.PAS_DE_MODIF && <span className="badge badge-green ml-1.5">Pas de modif</span>}
+                          {d.etat === S.PAS_DE_MODIF && <span className="badge badge-green ml-1.5">Modif déjà faite</span>}
                           {d.beneficiaire_nom && <span className="block text-xs text-ink/50">{d.beneficiaire_nom}</span>}
                         </td>
                         <td className="text-ink/70">{d.nom_operation}</td>
@@ -932,7 +932,7 @@ export default function MesDossiersPage() {
                   {[S.ASSIGNE, "en pause", S.ATTENTE_INFO].includes(ouvert.etat) && (
                     <button className="btn-secondary" onClick={() => pasDeModif(ouvert)} title="Après consultation, rien à modifier sur ce dossier">
                       <Icon name="checkCircle" size={14} />
-                      Pas de modif à faire
+                      Modif déjà faite
                     </button>
                   )}
                   {ouvert.etat === S.ASSIGNE && (

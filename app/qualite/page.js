@@ -472,11 +472,11 @@ export default function QualitePage() {
       couleur: couleurEtat(S.EN_COURS),
       test: (d) => [S.ASSIGNE, S.EN_COURS, S.ATTENTE_INFO].includes(d.etat) && !estRetour(d),
     },
-    { cle: "aControler", libelle: "À contrôler", couleur: couleurEtat(S.A_CONTROLER), test: (d) => d.etat === S.A_CONTROLER },
-    { cle: "verification", libelle: "En vérification Q", couleur: couleurEtat(S.VERIF), test: (d) => d.etat === S.VERIF },
-    { cle: "retour", libelle: "Retour", couleur: "#C2410C", test: estRetour },
+    { cle: "aControler", libelle: "À contrôler", couleur: "#E5322D", test: (d) => d.etat === S.A_CONTROLER },
+    { cle: "verification", libelle: "En vérification Q", couleur: "#0891B2", test: (d) => d.etat === S.VERIF },
     { cle: "audites", libelle: "Audité", couleur: couleurEtat(S.VALIDE), test: (d) => [S.VALIDE, "Dossier vérifié"].includes(d.etat) },
-    { cle: "pasDeModif", libelle: "Pas de modif", couleur: couleurEtat(S.PAS_DE_MODIF), test: (d) => d.etat === S.PAS_DE_MODIF },
+    { cle: "retour", libelle: "Retour", couleur: "#C2410C", test: estRetour },
+    { cle: "pasDeModif", libelle: "Modif déjà faite", couleur: couleurEtat(S.PAS_DE_MODIF), test: (d) => d.etat === S.PAS_DE_MODIF },
     { cle: "annules", libelle: "Annulé", couleur: couleurEtat("Annulé"), test: (d) => ["Annulé", "Suspendue"].includes(d.etat) },
     { cle: "pause", libelle: "En pause", couleur: couleurEtat("en pause"), test: (d) => d.etat === "en pause", discret: true },
     // Dossiers contrôlés par la personne connectée (pris en charge ou audités par elle)
@@ -939,12 +939,11 @@ export default function QualitePage() {
     retour: GROUPES.find((g) => g.cle === "retour").total ? { t: `${retoursClient} client(s), ${GROUPES.find((g) => g.cle === "retour").total - retoursClient} interne(s)` } : null,
     pasDeModif: GROUPES.find((g) => g.cle === "pasDeModif").total ? { t: "à relire" } : null,
   };
-  const CIRCUIT = ["file", "production", "aControler", "verification", "audites"];
+  const CIRCUIT = ["file", "production", "aControler", "verification"];
   // Icône de chaque étape
   const ICONE_ETAPE = { file: "inbox", production: "sliders", aControler: "alert", verification: "eye", retour: "undo", audites: "shield", pasDeModif: "list", annules: "x", pause: "clock", mes: "checkCircle", tous: "users" };
   const nbRetour = GROUPES.find((g) => g.cle === "retour").total;
-  // eslint-disable-next-line no-unused-vars
-  const tuile = (g, fleche) => {
+  const tuile = (g) => {
     const actif = filtre === g.cle;
     const sous = SOUS[g.cle];
     const tous = g.cle === "tous";
@@ -953,7 +952,7 @@ export default function QualitePage() {
         key={g.cle}
         onClick={() => setFiltre(actif && g.cle !== "tous" ? "tous" : g.cle)}
         aria-pressed={actif}
-        className={`etape ${tous ? "etape-tous" : ""} ${actif ? "actif" : ""}`}
+        className={`etape ${tous ? "etape-tous" : ""} ${actif ? "actif" : ""} ${g.cle === "aControler" && g.total > 0 ? "etape-alerte" : ""}`}
         style={{ "--c": g.couleur }}
       >
         <span className="etape-icone" aria-hidden="true">
@@ -1044,11 +1043,31 @@ export default function QualitePage() {
           );
         })()}
 
-        {/* Circuit : les étapes dans l'ordre du dossier, puis les vues à part */}
-        <div className="etapes mb-4">
-          {CIRCUIT.map((c) => GROUPES.find((g) => g.cle === c)).map((g, i) => tuile(g, i < CIRCUIT.length - 1))}
-          {GROUPES.filter((g) => !CIRCUIT.includes(g.cle) && (!g.discret || g.total > 0 || filtre === g.cle)).map((g) => tuile(g, false))}
-          {tuile({ cle: "tous", libelle: "Tous", couleur: "#0E2357", total: totalOperation }, false)}
+        {/* Circuit du dossier (frise), puis les autres statuts, puis les vues */}
+        <div className="etapes-grille mb-4">
+          <div className="groupe-etapes g-circuit">
+            <div className="groupe-titre">
+              <b>1</b> Circuit du dossier
+            </div>
+            <div className="groupe-ligne">{CIRCUIT.map((c) => tuile(GROUPES.find((g) => g.cle === c)))}</div>
+          </div>
+          <div className="groupe-etapes g-cas">
+            <div className="groupe-titre" aria-hidden="true">
+              &nbsp;
+            </div>
+            <div className="groupe-ligne">
+              {GROUPES.filter((g) => !CIRCUIT.includes(g.cle) && g.cle !== "mes" && (!g.discret || g.total > 0 || filtre === g.cle)).map((g) => tuile(g))}
+            </div>
+          </div>
+          <div className="groupe-etapes g-vues">
+            <div className="groupe-titre">
+              <b>2</b> Vues
+            </div>
+            <div className="groupe-ligne">
+              {tuile(GROUPES.find((g) => g.cle === "mes"))}
+              {tuile({ cle: "tous", libelle: "Tous", couleur: "#0E2357", total: totalOperation })}
+            </div>
+          </div>
         </div>
 
         {/* Recherche, fiche, période sur une ligne */}

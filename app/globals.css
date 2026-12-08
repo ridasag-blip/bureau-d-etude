@@ -687,3 +687,48 @@ button.carte-kpi:hover { transform: translateY(-2px); }
   .panneau-ingenieurs { contain: size; min-height: 300px; display: flex; flex-direction: column; }
   .panneau-ingenieurs-liste { max-height: none; flex: 1 1 0; min-height: 0; }
 }
+
+/* ===== v3.42 — Qualité : frise du circuit + autres statuts + vues ===== */
+.etapes-grille { display: flex; flex-direction: column; gap: 12px; }
+.groupe-titre { font: 700 10.5px Inter, system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: #5B6B8C; margin: 0 0 6px 4px; display: flex; align-items: center; gap: 6px; min-height: 14px; }
+.groupe-titre b { color: #1F5FE0; }
+.groupe-ligne { display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: 8px; }
+.groupe-ligne .etape { min-width: 0; }
+.groupe-ligne .etape .etape-nom, .groupe-ligne .etape .etape-sous { white-space: normal; line-height: 1.2; }
+.groupe-ligne .etape-parts { flex-wrap: wrap; }
+/* frise */
+.g-circuit .groupe-ligne { position: relative; display: flex; gap: 0; padding: 12px 10px 10px; background: #fff; border-radius: 20px; box-shadow: 0 8px 22px rgba(20, 50, 120, .10); }
+.g-circuit .groupe-ligne::before { content: ""; position: absolute; left: 13%; right: 13%; top: 33px; height: 4px; border-radius: 2px; background: linear-gradient(90deg, #8A96A3, #1F5FE0, #E5322D, #0891B2); }
+.g-circuit .etape { flex: 1 1 0; background: none !important; border: 0 !important; box-shadow: none !important; text-align: center; display: flex; flex-direction: column; align-items: center; padding: 0 4px 4px; min-height: 0; border-radius: 14px; }
+.g-circuit .etape::after { display: none !important; }
+.g-circuit .etape .etape-icone { width: 46px; height: 46px; border-radius: 50%; position: relative; z-index: 1; box-shadow: 0 0 0 5px #fff, 0 6px 14px rgba(0, 0, 0, .18); }
+.g-circuit .etape .etape-icone svg { width: 20px; height: 20px; }
+.g-circuit .etape .etape-chiffre { font-size: 21px; margin-top: 6px; }
+.g-circuit .etape .etape-nom { font-size: 11.5px; }
+.g-circuit .etape:hover { background: rgba(31, 95, 224, .05) !important; }
+.g-circuit .etape.actif { background: color-mix(in srgb, var(--c) 9%, #fff) !important; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--c) 45%, #fff) !important; }
+/* À contrôler : clignote tant qu'il reste des dossiers */
+.etape-alerte { position: relative; }
+.etape-alerte .etape-chiffre { color: #C8231D !important; }
+.etape-alerte::before { content: ""; position: absolute; top: 2px; right: calc(50% - 26px); width: 11px; height: 11px; border-radius: 50%; background: #E5322D; z-index: 2; animation: v342-point 1.4s ease-out infinite; }
+.g-circuit .etape-alerte .etape-icone { animation: v342-pouls 1.4s ease-in-out infinite; }
+.groupe-ligne:not(.g-circuit .groupe-ligne) .etape-alerte { animation: v342-pouls 1.4s ease-in-out infinite; }
+@keyframes v342-pouls { 0%, 100% { box-shadow: 0 0 0 5px #fff, 0 0 0 5px rgba(229, 50, 45, .55), 0 6px 14px rgba(229, 50, 45, .2); } 50% { box-shadow: 0 0 0 5px #fff, 0 0 0 13px rgba(229, 50, 45, 0), 0 8px 22px rgba(229, 50, 45, .45); } }
+@keyframes v342-point { 0% { box-shadow: 0 0 0 0 rgba(229, 50, 45, .8); } 100% { box-shadow: 0 0 0 12px rgba(229, 50, 45, 0); } }
+@media (prefers-reduced-motion: reduce) { .etape-alerte::before, .g-circuit .etape-alerte .etape-icone { animation: none; } }
+.g-vues .groupe-ligne { grid-template-columns: 1fr 1fr; }
+@media (min-width: 1280px) {
+  .etapes-grille { display: grid; grid-template-columns: minmax(0, 4.1fr) minmax(0, 4.9fr) minmax(0, 1.6fr); align-items: stretch; }
+  .groupe-etapes { display: flex; flex-direction: column; }
+  .groupe-etapes > .groupe-ligne { flex: 1; }
+}
+@media (max-width: 1279px) { .g-cas .groupe-titre { display: none; } }
+/* v3.42 — vague complète au-dessus de l'astuce */
+@media (min-width: 1024px) {
+  .menu-bas { height: 318px; }
+  .menu-vague-haut { height: 52px; }
+  .menu-astuce { top: 58px; height: auto; align-items: flex-start; }
+  @media (max-height: 900px) { .menu-bas { height: 150px; } .menu-vague-haut { height: 46px; } }
+  @media (max-height: 720px) { .menu-bas { height: 70px; } }
+}
+@media (max-width: 1279px) { .g-vues .groupe-ligne { grid-template-columns: repeat(2, minmax(0, 170px)); } }
