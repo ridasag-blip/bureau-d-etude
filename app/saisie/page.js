@@ -40,6 +40,7 @@ import FichiersDossier from "@/components/FichiersDossier";
 import CelluleFichiers, { useFichiers } from "@/components/CelluleFichiers";
 import { ajouterEchange } from "@/components/EchangesDossier";
 import PanneauIngenieurs from "@/components/PanneauIngenieurs";
+import PastilleNature, { estModifNat } from "@/components/PastilleNature";
 import TuilesCockpit from "@/components/TuilesCockpit";
 import { FiltreFiche } from "@/components/FiltrePeriode";
 import { serieCompte, ecartHier } from "@/lib/series";
@@ -531,7 +532,7 @@ export default function SaisiePage() {
               </thead>
               <tbody>
                 {(fileComplete ? fileFiltree : fileFiltree.slice(0, 8)).map((d) => (
-                  <tr key={d.id} className="hover:bg-brand-50/30">
+                  <tr key={d.id} className={`ligne-nature ${estModifNat(d.nature_prod) ? "ligne-md" : "ligne-nv"}`}>
                     <td className="cursor-pointer" onClick={() => ouvrirDossier(d)}>
                       <span className="nom-dossier-sm flex items-center gap-1.5">
                         {d.prioritaire && <Icon name="flame" size={14} className="text-isoRed" />}
@@ -552,7 +553,7 @@ export default function SaisiePage() {
                     </td>
                     <td className="text-ink/70">{d.client || "—"}</td>
                     <td className="text-ink/70 whitespace-nowrap">{d.nom_operation || <span className="text-isoGold-dark">À compléter</span>}</td>
-                    <td className="text-ink/60">{d.nature_prod || "—"}</td>
+                    <td><PastilleNature nature={d.nature_prod} /></td>
                     <td className="tabular whitespace-nowrap font-semibold">
                       {(() => {
                         const h = (Date.now() - new Date(d.date_mise_en_file || d.created_at).getTime()) / 3600000;
@@ -701,10 +702,10 @@ export default function SaisiePage() {
               </thead>
               <tbody>
                 {autres.map((d) => (
-                  <tr key={d.id} className="cursor-pointer" onClick={() => ouvrirDossier(d)}>
+                  <tr key={d.id} className={`cursor-pointer ligne-nature ${estModifNat(d.nature_prod) ? "ligne-md" : "ligne-nv"}`} onClick={() => ouvrirDossier(d)}>
                     <td className="whitespace-nowrap text-ink/60 tabular"><DateDossier dossier={d} /></td>
                     <td>
-                      <span className="nom-dossier-sm flex items-center gap-1.5">
+                      <span className="nom-dossier-sm flex flex-wrap items-center gap-1.5">
                         {d.prioritaire && <Icon name="flame" size={13} className="text-isoRed" />}
                         {voirPassages ? d.nom_dossier : nomAffiche(d)}
                         {voirPassages
@@ -714,13 +715,14 @@ export default function SaisiePage() {
                               </span>
                             )
                           : <PastillePassages info={infoPassages(d, groupesPassages)} onClick={() => setHistoriquePassages(d)} />}
+                        <PastilleNature nature={d.nature_prod} petite />
                       </span>
                       {d.beneficiaire_nom && <span className="block text-xs text-ink/50">{d.beneficiaire_nom}</span>}
                     </td>
                     <td className="capitalize">
                       {d.ingenieur ? (
                         <span className="flex items-center gap-2 whitespace-nowrap">
-                          <Avatar nom={d.ingenieur} taille={22} />
+                          <Avatar nom={d.ingenieur} taille={28} />
                           {d.ingenieur}
                         </span>
                       ) : (

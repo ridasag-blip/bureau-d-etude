@@ -1,7 +1,7 @@
 "use client";
+import TuilesCockpit from "@/components/TuilesCockpit";
 import Leaderboard from "@/components/Leaderboard";
 import TopCausesChart from "@/components/TopCausesChart";
-import KPICard from "@/components/KPICard";
 import Avatar from "@/components/ui/Avatar";
 import Icon from "@/components/ui/Icon";
 import { topCausesDepuisRetours } from "@/lib/scoring";
@@ -48,12 +48,14 @@ export default function StatistiquesAgents({ dossiersFiltres, traitements, filtr
 
   return (
     <>
-        <section className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
-          <KPICard label="Dossiers traités" value={totalTraite} accent="brand" icone="folder" />
-          <KPICard label="Retours internes" value={totalRetInt} accent="gold" icone="undo" />
-          <KPICard label="Retours client" value={totalRetCli} accent="red" icone="building" />
-          <KPICard label="Score global moyen" value={scoreMoyen ?? "—"} accent="green" icone="trophy" />
-        </section>
+        <TuilesCockpit
+          items={[
+            { label: "Dossiers traités", valeur: totalTraite, icone: "folder" },
+            { label: "Retours internes", valeur: totalRetInt, icone: "undo" },
+            { label: "Retours client", valeur: totalRetCli, icone: "user" },
+            { label: "Score global moyen", valeur: scoreMoyen ?? "—", precision: "qualité /50 + quantité /50", icone: "trophy" },
+          ]}
+        />
 
         <div className="card overflow-x-auto mb-6">
           <div className="card-header">

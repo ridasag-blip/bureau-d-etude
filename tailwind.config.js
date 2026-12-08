@@ -29,8 +29,8 @@ module.exports = {
         line: "#D9E3EC",
       },
       fontFamily: {
-        display: ["Archivo", "system-ui", "sans-serif"],
-        body: ["Archivo", "system-ui", "sans-serif"],
+        display: ["Inter", "system-ui", "sans-serif"],
+        body: ["Inter", "system-ui", "sans-serif"],
         mono: ["'IBM Plex Mono'", "ui-monospace", "monospace"],
       },
       borderRadius: {

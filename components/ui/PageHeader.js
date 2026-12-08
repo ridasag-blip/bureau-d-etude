@@ -1,27 +1,51 @@
 import Icon from "@/components/ui/Icon";
 import HorlogeDigitale from "@/components/HorlogeDigitale";
 
-/** En-tête de page homogène : icône + titre + sous-titre + actions à droite. */
+// Icône de la page, d'après son titre si elle n'est pas donnée
+const ICONES = [
+  [/saisie/i, "pencil"],
+  [/qualit/i, "shield"],
+  [/tableau de bord|dashboard/i, "dashboard"],
+  [/export/i, "download"],
+  [/factur/i, "receipt"],
+  [/erreur/i, "alert"],
+  [/messag/i, "message"],
+  [/param/i, "settings"],
+  [/dossier|bonjour/i, "folder"],
+];
+
+/**
+ * En-tête de page : icône + titre + sous-titre à gauche ; actions puis barre du haut
+ * (connectés, heure, recherche, profil — placée par la Navbar dans #barre-haut) à droite.
+ * Les onglets et filtres (children) viennent en dessous.
+ */
 export default function PageHeader({ icone, titre, sousTitre, actions, children, horloge = true }) {
+  const ic = icone || ICONES.find(([r]) => r.test(String(titre || "")))?.[1] || "file";
   return (
-    <div className="hero-band flex flex-col sm:flex-row sm:flex-wrap sm:items-end justify-between gap-4 mb-6">
-      <div className="flex items-center gap-3 min-w-0" data-icone={icone || undefined}>
-        <div className="min-w-0">
-          <h1 className="titre-page text-[30px]">{titre}</h1>
-          {sousTitre && <p className="text-sm text-ink/60 mt-1.5">{sousTitre}</p>}
+    <div className="hero-band entete">
+      <div className="entete-photo" aria-hidden="true" />
+      <div className="entete-ligne">
+        <div className="entete-titre" data-icone={ic}>
+          <span className="entete-icone" aria-hidden="true">
+            <Icon name={ic} size={28} />
+          </span>
+          <div className="min-w-0">
+            <h1 className="titre-page">{titre}</h1>
+            {sousTitre && <p className="entete-sous-titre">{sousTitre}</p>}
+            <span className="entete-trait" />
+          </div>
         </div>
-      </div>
-      {(actions || horloge) && (
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="entete-droite">
           {horloge && (
-            <div className={`hidden md:block horloge ${actions ? "mr-3 pr-4 border-r border-white/30" : ""}`}>
+            <div className="lg:hidden horloge">
               <HorlogeDigitale sansLabel />
             </div>
           )}
           {actions}
+          <div id="barre-haut" className="contents" />
         </div>
-      )}
-      {children && <div className="w-full sm:basis-full">{children}</div>}
+      </div>
+      {children && <div className="w-full">{children}</div>}
     </div>
   );
 }

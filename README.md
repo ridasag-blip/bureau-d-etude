@@ -2,6 +2,29 @@
 
 App web remplaçant le classeur `QUALITE_suivi_prod.xlsx`. Stack : **Next.js 14 + Supabase + Vercel**, identité visuelle alignée sur le logo Hill Solution (bleu `#1F6FA8` / vert `#4E9F3D`).
 
+## Version 3.40 — nouveau menu latéral et « Astuce du jour »
+
+Aucune migration (la V37 de la v3.39 reste nécessaire si elle n'a pas encore été exécutée).
+
+- Menu de gauche clair : logo Hill Solution en couleur, carte profil (photo, nom, rôle, menu « Changer ma photo » / déconnexion), lien actif en pastille bleue, badges rouges.
+- Le profil est désormais dans le menu de gauche (retiré de la barre du haut sur ordinateur ; inchangé sur téléphone).
+- Bas du menu : « Astuce du jour » — les 3 premières causes de retour du mois, les erreurs documentées de la bibliothèque, puis des conseils généraux. Change toutes les 15 s, points cliquables, clic → Bibliothèque des erreurs.
+- Slogan « Ensemble pour une énergie durable ».
+- Bouton « « » : replie le menu (icônes seules), choix mémorisé sur le poste.
+- Petits écrans : l'astuce se masque sous 900 px de hauteur, le bas du menu sous 720 px.
+
+## Version 3.39 — nouveau design, photos des utilisateurs, connectés
+
+**Migration : exécuter `supabase/migration_workflow_v37.sql` (après V36).**
+
+- Nouveau design (mêmes pages, mêmes sections, mêmes chiffres) : menu latéral bleu nuit avec photo « audit énergétique » et slogan, en-tête avec icône de page et bandeau photo, cartes chiffres en couleur, tableaux à en-tête bleu nuit, police Inter.
+- Chiffres partagés affichés en pastilles : ★ nouveaux, ↻ modifs, ↺ retours internes (rouge), 👤 retours client (violet).
+- Qualité : étapes en tuiles colorées ; la tuile Retour montre retours internes / retours client.
+- Nature : « ★ Nouveau dossier » (bleu) ou « ↻ Modification » (orange), ligne teintée selon la nature. Le retour reste un statut.
+- Photos : chaque utilisateur change sa photo (menu en haut à droite → « Changer ma photo ») ; l'admin peut changer la photo de n'importe quel compte (Paramètres → Comptes, clic sur l'avatar). Sans photo : initiales en couleur. Stockage Supabase `avatars`.
+- Admin : encadré « N connectés · sur X comptes » avec la liste des personnes actives (5 dernières minutes).
+- Horloge et recherche se masquent sur les écrans plus étroits.
+
 ## Version 3.38 — compte « Visualisation » (lecture seule)
 
 - Nouveau rôle **Visualisation** (Paramètres → Comptes, ou import avec le rôle « Visualisation ») : voit la Saisie, la Qualité, le Dashboard (statistiques, rapport), les Erreurs, l'Export et les **factures enregistrées** ; pas les Paramètres ni « Mes dossiers ».

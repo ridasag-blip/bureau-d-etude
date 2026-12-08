@@ -3,6 +3,7 @@ import { indexUnites, versionsDe } from "@/lib/versions";
 import { useEffect, useState } from "react";
 import Avatar from "@/components/ui/Avatar";
 import Icon from "@/components/ui/Icon";
+import TuilesCockpit from "@/components/TuilesCockpit";
 import { presence } from "@/lib/presence";
 import { heuresTraitement } from "@/lib/tempsTraitement";
 import { EVENEMENTS, S, formatDuree } from "@/lib/constants";
@@ -29,17 +30,6 @@ function Point({ p }) {
   return <span className="w-[9px] h-[9px] rounded-full shrink-0" style={{ background: p.couleur, boxShadow: p.cle === "on" ? `0 0 0 3px ${p.couleur}22` : undefined }} title={p.libelle} />;
 }
 
-function Compteur({ valeur, label, sous, couleur, alerte }) {
-  return (
-    <div className="tuile-cockpit">
-      <b className="block font-display chiffre text-[38px] font-semibold leading-tight" style={{ color: couleur }}>
-        {valeur}
-      </b>
-      <span className="text-sm text-ink/70">{label}</span>
-      <span className={`block text-xs mt-1 truncate ${alerte ? "text-isoRed font-medium" : "text-ink/50"}`}>{sous || " "}</span>
-    </div>
-  );
-}
 
 const VERBES = {
   prise_file: "a pris",
@@ -153,15 +143,18 @@ export default function ProductionEnCeMoment({ dossiers, verifications = [], opt
 
   return (
     <>
-      <div className="tuiles-cockpit tuiles-cockpit-5">
-        <Compteur valeur={nb(S.EN_COURS)} label="En traitement" sous={`sur ${connectes} ingénieur(s) connecté(s)`} couleur="#1F6FA8" />
-        <Compteur valeur={pauses.length} label="En pause" sous={pauses.length ? noms(pauses) : "aucun"} couleur="#B7791F" />
-        <Compteur valeur={attentes.length} label="Attente d'info" sous={attentes.length ? noms(attentes) : "aucun blocage"} couleur="#C23A33" />
-        <Compteur valeur={`${enVerif.length} / ${lignesQ.length}`} label="Qualité en vérification" sous={qLibres.length ? `${qLibres.slice(0, 2).join(", ")} libre(s)` : "toute l'équipe est occupée"} couleur="#3E8A2F" />
-        <Compteur valeur={aControler.length} label="À contrôler" sous={vieux ? `${vieux} envoyé(s) il y a plus de 4 h` : "rien en retard"} alerte={vieux > 0} />
-      </div>
+      <TuilesCockpit
+        cinq
+        items={[
+          { label: "En traitement", valeur: nb(S.EN_COURS), precision: `sur ${connectes} ingénieur(s) connecté(s)`, icone: "clock" },
+          { label: "En pause", valeur: pauses.length, precision: pauses.length ? noms(pauses) : "aucun", icone: "clock" },
+          { label: "Attente d'info", valeur: attentes.length, precision: attentes.length ? noms(attentes) : "aucun blocage", icone: "info" },
+          { label: "Qualité en vérification", valeur: `${enVerif.length} / ${lignesQ.length}`, precision: qLibres.length ? `${qLibres.slice(0, 2).join(", ")} libre(s)` : "toute l'équipe est occupée", icone: "shield" },
+          { label: "À contrôler", valeur: aControler.length, precision: vieux ? undefined : "rien en retard", note: vieux ? `${vieux} en retard (+4 h)` : undefined, ton: "rouge", icone: "folder" },
+        ]}
+      />
 
-      <p className="text-xs text-ink/50 -mt-3 mb-3 flex items-center gap-1.5">
+      <p className="text-xs text-ink/50 -mt-1 mb-3 flex items-center gap-1.5">
         <i className="w-2 h-2 rounded-full bg-isoGreen inline-block" />
         Mis à jour à {majA.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}, rafraîchi toutes les 30 secondes
       </p>
@@ -208,7 +201,7 @@ export default function ProductionEnCeMoment({ dossiers, verifications = [], opt
                           <td>
                             <span className="flex items-center gap-2.5 font-semibold capitalize whitespace-nowrap">
                               <Point p={l.p} />
-                              <Avatar nom={l.nom} taille={24} />
+                              <Avatar nom={l.nom} taille={30} />
                               {l.nom}
                             </span>
                           </td>
@@ -291,7 +284,7 @@ export default function ProductionEnCeMoment({ dossiers, verifications = [], opt
                         <td>
                           <span className="flex items-center gap-2.5 font-semibold capitalize whitespace-nowrap">
                             <Point p={l.p} />
-                            <Avatar nom={l.nom} taille={24} />
+                            <Avatar nom={l.nom} taille={30} />
                             {l.nom}
                           </span>
                         </td>

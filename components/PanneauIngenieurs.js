@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Icon from "@/components/ui/Icon";
+import Avatar from "@/components/ui/Avatar";
 import { presence } from "@/lib/presence";
 import { S } from "@/lib/constants";
 
@@ -57,11 +58,9 @@ export default function PanneauIngenieurs({ supabase, options, dossiers, onToutV
       <div className="max-h-[440px] overflow-y-auto">
         {lignes.map((l) => (
           <div key={l.nom} className="grid grid-cols-[auto_1fr_auto] gap-3 items-center px-4 py-2.5 border-t border-line">
-            <span
-              className="w-[9px] h-[9px] rounded-full"
-              style={{ background: l.p.couleur, boxShadow: l.p.cle === "on" ? `0 0 0 3px ${l.p.couleur}22` : undefined }}
-              title={l.p.libelle}
-            />
+            <span title={l.p.libelle}>
+              <Avatar nom={l.nom} taille={34} enLigne={l.p.cle === "on" ? true : l.p.cle === "off" ? false : undefined} />
+            </span>
             <div className="min-w-0">
               <p className={`font-semibold capitalize flex items-center gap-1.5 ${l.connecte ? "" : "text-ink/45"}`}>
                 {l.nom}

@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Icon from "@/components/ui/Icon";
 import Avatar from "@/components/ui/Avatar";
+import { changerPhoto } from "@/lib/avatars";
 
 const DOMAINE = "@hillsolution.local";
 
@@ -86,6 +87,18 @@ async function exporterExcel(lignes, nomFichier) {
 }
 
 export default function GestionComptes({ supabase }) {
+  const refPhotoCompte = useRef(null);
+  const cibleePhoto = useRef(null);
+  async function photoCompte(e) {
+    const f = e.target.files?.[0];
+    e.target.value = "";
+    if (!f || !cibleePhoto.current) return;
+    try {
+      await changerPhoto(cibleePhoto.current, f);
+    } catch (err) {
+      alert("Photo non enregistrée : " + err.message);
+    }
+  }
   const [comptes, setComptes] = useState([]);
   const [v18, setV18] = useState(true);
   const [moi, setMoi] = useState(null);
@@ -502,6 +515,7 @@ export default function GestionComptes({ supabase }) {
               </span>
             </div>
             <div className="overflow-x-auto max-h-[460px] overflow-y-auto">
+              <input ref={refPhotoCompte} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={photoCompte} />
               <table className="table">
                 <thead>
                   <tr>
@@ -688,7 +702,18 @@ export default function GestionComptes({ supabase }) {
                       <input className="input input-sm w-40" value={edition.nomUtilisateur} onChange={(e) => setEdition((x) => ({ ...x, nomUtilisateur: e.target.value }))} />
                     ) : (
                       <span className="flex items-center gap-2">
-                        <Avatar nom={c.nom_complet || c.email} taille={26} />
+                        <button
+                          type="button"
+                          className="rounded-full"
+                          title="Changer la photo de ce compte"
+                          data-ecriture
+                          onClick={() => {
+                            cibleePhoto.current = c.id;
+                            refPhotoCompte.current?.click();
+                          }}
+                        >
+                          <Avatar nom={c.nom_complet || c.email} taille={30} />
+                        </button>
                         {identifiant(c)}
                       </span>
                     )}

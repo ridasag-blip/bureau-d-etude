@@ -7,6 +7,7 @@ import Navbar from "@/components/Navbar";
 import HistoriqueComplet from "@/components/HistoriqueComplet";
 import FicheBeneficiaire from "@/components/FicheBeneficiaire";
 import FichiersDossier from "@/components/FichiersDossier";
+import PastilleNature, { estModifNat } from "@/components/PastilleNature";
 import TuilesCockpit from "@/components/TuilesCockpit";
 import QualiteGraphiques from "@/components/QualiteGraphiques";
 import { serieCompte, serieMoyenne, ecartHier } from "@/lib/series";
@@ -938,23 +939,35 @@ export default function QualitePage() {
     pasDeModif: GROUPES.find((g) => g.cle === "pasDeModif").total ? { t: "à relire" } : null,
   };
   const CIRCUIT = ["file", "production", "aControler", "verification", "audites"];
+  // Icône de chaque étape
+  const ICONE_ETAPE = { file: "inbox", production: "sliders", aControler: "alert", verification: "eye", retour: "undo", audites: "shield", pasDeModif: "list", annules: "x", pause: "clock", mes: "checkCircle", tous: "users" };
+  const nbRetour = GROUPES.find((g) => g.cle === "retour").total;
+  // eslint-disable-next-line no-unused-vars
   const tuile = (g, fleche) => {
     const actif = filtre === g.cle;
     const sous = SOUS[g.cle];
+    const tous = g.cle === "tous";
     return (
       <button
         key={g.cle}
         onClick={() => setFiltre(actif && g.cle !== "tous" ? "tous" : g.cle)}
         aria-pressed={actif}
-        className={fleche ? "fleche" : ""}
-        style={actif ? { backgroundColor: `color-mix(in srgb, ${g.couleur} 10%, white)` } : undefined}
+        className={`etape ${tous ? "etape-tous" : ""} ${actif ? "actif" : ""}`}
+        style={{ "--c": g.couleur }}
       >
-        <span className="block font-display chiffre text-[32px] font-bold leading-none" style={{ color: actif ? g.couleur : undefined }}>
-          {g.total}
+        <span className="etape-icone" aria-hidden="true">
+          <Icon name={ICONE_ETAPE[g.cle] || "layers"} size={15} />
         </span>
-        <span className={`block text-[13px] mt-1 truncate ${actif ? "font-semibold text-ink" : "text-ink/65"}`}>{g.libelle}</span>
-        {sous && <span className={`block text-xs mt-0.5 truncate ${sous.alerte ? "text-isoRed font-semibold" : "text-ink/45"}`}>{sous.t}</span>}
-        <span className="absolute left-0 right-0 bottom-0" style={{ background: g.couleur, height: actif ? 3 : 0 }} />
+        <b className="etape-chiffre">{g.total}</b>
+        <span className="etape-nom">{g.libelle}</span>
+        {g.cle === "retour" && nbRetour ? (
+          <span className="etape-parts">
+            <span className="part part-ri">↺ {nbRetour - retoursClient} int.</span>
+            <span className="part part-cl">👤 {retoursClient} cl.</span>
+          </span>
+        ) : (
+          sous && <span className={`etape-sous ${sous.alerte ? "alerte" : ""}`}>{sous.t}</span>
+        )}
       </button>
     );
   };
@@ -1031,11 +1044,10 @@ export default function QualitePage() {
         })()}
 
         {/* Circuit : les étapes dans l'ordre du dossier, puis les vues à part */}
-        <div className="flux mb-4">
+        <div className="etapes mb-4">
           {CIRCUIT.map((c) => GROUPES.find((g) => g.cle === c)).map((g, i) => tuile(g, i < CIRCUIT.length - 1))}
-          <span className="w-4 shrink-0 bg-paper border-r border-line" aria-hidden />
           {GROUPES.filter((g) => !CIRCUIT.includes(g.cle) && (!g.discret || g.total > 0 || filtre === g.cle)).map((g) => tuile(g, false))}
-          {tuile({ cle: "tous", libelle: "Tous", couleur: "#17324A", total: totalOperation }, false)}
+          {tuile({ cle: "tous", libelle: "Tous", couleur: "#0E2357", total: totalOperation }, false)}
         </div>
 
         {/* Recherche, fiche, période sur une ligne */}
@@ -1120,12 +1132,12 @@ export default function QualitePage() {
                   return (
                     <tr
                       key={d.id}
-                      className={`cursor-pointer ${ouvert ? "bg-[#F3F8FC]" : urgence ? "bg-isoRed-light/30 hover:bg-isoRed-light/50" : "hover:bg-brand-50/40"}`}
+                      className={`cursor-pointer ligne-nature ${estModifNat(d.nature_prod) ? "ligne-md" : "ligne-nv"} ${ouvert ? "bg-[#F3F8FC]" : urgence ? "bg-isoRed-light/30 hover:bg-isoRed-light/50" : ""}`}
                       style={ouvert ? { boxShadow: "inset 4px 0 0 #1F6FA8" } : undefined}
                       onClick={() => (ouvert ? fermerPanneau() : (fermerPanneau(), setDossierActif(d.id)))}
                     >
                       <td>
-                        <span className="nom-dossier-sm flex items-center gap-1.5 whitespace-nowrap">
+                        <span className="nom-dossier-sm flex flex-wrap items-center gap-1.5 max-w-[340px]">
                           {d.prioritaire && <Icon name="flame" size={15} className="text-isoRed" />}
                           {voirPassages ? d.nom_dossier : nomAffiche(d)}
                           {voirPassages
@@ -1135,6 +1147,7 @@ export default function QualitePage() {
                                 </span>
                               )
                             : <PastillePassages info={infoPassages(d, groupesPassages)} onClick={() => setDossierHistorique(d)} />}
+                          <PastilleNature nature={d.nature_prod} petite />
                           {d.nb_retours >= 2 && <span className="badge badge-red">{d.nb_retours} retours</span>}
                           <PastilleEchanges resume={resumes[d.id]} de={[d.ingenieur, d.ingenieur_modif]} />
                         </span>
@@ -1146,7 +1159,7 @@ export default function QualitePage() {
                       <td>
                         {d.ingenieur ? (
                           <span className="flex items-center gap-2 capitalize whitespace-nowrap">
-                            <Avatar nom={d.ingenieur} taille={22} />
+                            <Avatar nom={d.ingenieur} taille={28} />
                             {d.ingenieur}
                           </span>
                         ) : (
