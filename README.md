@@ -2,6 +2,16 @@
 
 App web remplaçant le classeur `QUALITE_suivi_prod.xlsx`. Stack : **Next.js 14 + Supabase + Vercel**, identité visuelle alignée sur le logo Hill Solution (bleu `#1F6FA8` / vert `#4E9F3D`).
 
+## Version 3.41 — espacement Saisie, nature des versions, pastilles de retour
+
+**Migration : exécuter `supabase/migration_workflow_v38.sql` (après V37).**
+
+- Saisie : le panneau « Ingénieurs » prend la hauteur de la file d'attente (il défile à l'intérieur) ; les « Dossiers en cours » remontent juste en dessous.
+- Nature des versions : une V2, V3… enregistrée plus de 30 min après une version précédente du même dossier (même nom sans « -V2 », même client, même fiche) est une **Modification** (demande du client), même si elle a été importée en « Nouveau dossier ». Des versions enregistrées ensemble restent « Nouveau dossier ». La V38 corrige les dossiers déjà enregistrés (la liste corrigée s'affiche dans le SQL Editor) et applique la règle automatiquement aux prochains dossiers. Les statistiques et la facturation suivent.
+- Ligne regroupée d'un dossier : la nature affichée est celle de son passage le plus récent.
+- Qualité : « ↺ N retours internes » (rouge) et « 👤 retour client » (violet) au lieu de « N retours ».
+- Qualité : la colonne d'actions n'est plus coupée avec le nouveau menu (panneau de droite plus étroit sous 1900 px).
+
 ## Version 3.40 — nouveau menu latéral et « Astuce du jour »
 
 Aucune migration (la V37 de la v3.39 reste nécessaire si elle n'a pas encore été exécutée).

@@ -8,7 +8,7 @@ import DossierFormSaisie, { departVersion } from "@/components/DossierFormSaisie
 import CommentThread from "@/components/CommentThread";
 import HistoriqueDossier from "@/components/HistoriqueDossier";
 import HistoriqueComplet from "@/components/HistoriqueComplet";
-import { grouperPassages, regrouperLignes, infoPassages, nomAffiche } from "@/lib/regroupement";
+import { grouperPassages, regrouperLignes, infoPassages, nomAffiche, natureLigne, natureAffichee } from "@/lib/regroupement";
 import { BasculePassages, BasculeMulti, PastillePassages } from "@/components/Passages";
 import ObjectifJour from "@/components/ObjectifJour";
 import PageHeader, { SectionTitle } from "@/components/ui/PageHeader";
@@ -310,6 +310,7 @@ export default function SaisiePage() {
   const autresPassages = autresRecherche.filter((d) => Object.keys(COLS).every((k) => garde(k, d)));
   // Une seule ligne par dossier (même nom, client, fiche) : le passage en cours, sinon le plus récent
   const groupesPassages = grouperPassages([...file, ...dossiers]);
+  const natD = (d) => (voirPassages ? natureLigne(d, groupesPassages) : natureAffichee(d, groupesPassages));
   const autresRegroupes = voirPassages ? autresPassages : regrouperLignes(autresPassages);
   const autres = seulementMulti ? autresRegroupes.filter((d) => infoPassages(d, groupesPassages).versions > 1) : autresRegroupes;
   // Chaque liste de valeurs tient compte des autres filtres (comme Excel)
@@ -455,7 +456,7 @@ export default function SaisiePage() {
           )}
         </div>
 
-        <div className="grid xl:grid-cols-[minmax(0,1fr)_330px] gap-4 items-start mb-6">
+        <div className="grid xl:grid-cols-[minmax(0,1fr)_330px] gap-4 items-start xl:items-stretch mb-6">
         {/* ---------- Tableau 1 : file d'attente ---------- */}
         <section className="card overflow-hidden">
           <div className="px-5 pt-4 pb-3 flex items-center justify-between gap-3">
@@ -532,7 +533,7 @@ export default function SaisiePage() {
               </thead>
               <tbody>
                 {(fileComplete ? fileFiltree : fileFiltree.slice(0, 8)).map((d) => (
-                  <tr key={d.id} className={`ligne-nature ${estModifNat(d.nature_prod) ? "ligne-md" : "ligne-nv"}`}>
+                  <tr key={d.id} className={`ligne-nature ${estModifNat(natureLigne(d, groupesPassages)) ? "ligne-md" : "ligne-nv"}`}>
                     <td className="cursor-pointer" onClick={() => ouvrirDossier(d)}>
                       <span className="nom-dossier-sm flex items-center gap-1.5">
                         {d.prioritaire && <Icon name="flame" size={14} className="text-isoRed" />}
@@ -553,7 +554,7 @@ export default function SaisiePage() {
                     </td>
                     <td className="text-ink/70">{d.client || "—"}</td>
                     <td className="text-ink/70 whitespace-nowrap">{d.nom_operation || <span className="text-isoGold-dark">À compléter</span>}</td>
-                    <td><PastilleNature nature={d.nature_prod} /></td>
+                    <td><PastilleNature nature={natureLigne(d, groupesPassages)} /></td>
                     <td className="tabular whitespace-nowrap font-semibold">
                       {(() => {
                         const h = (Date.now() - new Date(d.date_mise_en_file || d.created_at).getTime()) / 3600000;
@@ -702,7 +703,7 @@ export default function SaisiePage() {
               </thead>
               <tbody>
                 {autres.map((d) => (
-                  <tr key={d.id} className={`cursor-pointer ligne-nature ${estModifNat(d.nature_prod) ? "ligne-md" : "ligne-nv"}`} onClick={() => ouvrirDossier(d)}>
+                  <tr key={d.id} className={`cursor-pointer ligne-nature ${estModifNat(natD(d)) ? "ligne-md" : "ligne-nv"}`} onClick={() => ouvrirDossier(d)}>
                     <td className="whitespace-nowrap text-ink/60 tabular"><DateDossier dossier={d} /></td>
                     <td>
                       <span className="nom-dossier-sm flex flex-wrap items-center gap-1.5">
@@ -715,7 +716,7 @@ export default function SaisiePage() {
                               </span>
                             )
                           : <PastillePassages info={infoPassages(d, groupesPassages)} onClick={() => setHistoriquePassages(d)} />}
-                        <PastilleNature nature={d.nature_prod} petite />
+                        <PastilleNature nature={natD(d)} petite />
                       </span>
                       {d.beneficiaire_nom && <span className="block text-xs text-ink/50">{d.beneficiaire_nom}</span>}
                     </td>

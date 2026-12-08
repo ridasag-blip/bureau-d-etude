@@ -23,7 +23,7 @@ import { gardePage } from "@/components/ui/Screens";
 import { useAppData } from "@/lib/useAppData";
 import { useRafraichissement } from "@/lib/useRafraichissement";
 import { useTempsReel, signalerMajDossiers } from "@/lib/useTempsReel";
-import { grouperPassages, regrouperLignes, infoPassages, nomAffiche } from "@/lib/regroupement";
+import { grouperPassages, regrouperLignes, infoPassages, nomAffiche, natureLigne, natureAffichee } from "@/lib/regroupement";
 import { indexUnites, numVersion, versionsDe } from "@/lib/versions";
 import BlocVersions from "@/components/BlocVersions";
 import { BasculePassages, BasculeMulti, PastillePassages } from "@/components/Passages";
@@ -517,6 +517,7 @@ export default function QualitePage() {
   // Tableau unique, du dossier le plus récent au plus ancien
   const modifs = rangsModifs(dossiers);
   const groupesPassages = grouperPassages(dossiers);
+  const natD = (d) => (voirPassages ? natureLigne(d, groupesPassages) : natureAffichee(d, groupesPassages));
   const lignesPassages = dossiers
     .filter((d) => parStatut(d) && parOperation(d))
     .filter(correspond)
@@ -1110,7 +1111,7 @@ export default function QualitePage() {
           </span>
         </div>
 
-        <div className="grid xl:grid-cols-[minmax(0,1fr)_420px] gap-4 items-start">
+        <div className="grid xl:grid-cols-[minmax(0,1fr)_340px] min-[1900px]:grid-cols-[minmax(0,1fr)_420px] gap-4 items-start">
           <div className={`card overflow-x-auto ${actif_ ? "order-2 xl:order-1" : ""}`}>
             <table className="table table-serre">
               <thead>
@@ -1132,12 +1133,12 @@ export default function QualitePage() {
                   return (
                     <tr
                       key={d.id}
-                      className={`cursor-pointer ligne-nature ${estModifNat(d.nature_prod) ? "ligne-md" : "ligne-nv"} ${ouvert ? "bg-[#F3F8FC]" : urgence ? "bg-isoRed-light/30 hover:bg-isoRed-light/50" : ""}`}
+                      className={`cursor-pointer ligne-nature ${estModifNat(natD(d)) ? "ligne-md" : "ligne-nv"} ${ouvert ? "bg-[#F3F8FC]" : urgence ? "bg-isoRed-light/30 hover:bg-isoRed-light/50" : ""}`}
                       style={ouvert ? { boxShadow: "inset 4px 0 0 #1F6FA8" } : undefined}
                       onClick={() => (ouvert ? fermerPanneau() : (fermerPanneau(), setDossierActif(d.id)))}
                     >
                       <td>
-                        <span className="nom-dossier-sm flex flex-wrap items-center gap-1.5 max-w-[340px]">
+                        <span className="nom-dossier-sm flex flex-wrap items-center gap-1.5 max-w-[300px]">
                           {d.prioritaire && <Icon name="flame" size={15} className="text-isoRed" />}
                           {voirPassages ? d.nom_dossier : nomAffiche(d)}
                           {voirPassages
@@ -1147,8 +1148,17 @@ export default function QualitePage() {
                                 </span>
                               )
                             : <PastillePassages info={infoPassages(d, groupesPassages)} onClick={() => setDossierHistorique(d)} />}
-                          <PastilleNature nature={d.nature_prod} petite />
-                          {d.nb_retours >= 2 && <span className="badge badge-red">{d.nb_retours} retours</span>}
+                          <PastilleNature nature={natD(d)} petite />
+                          {d.nb_retours >= 2 && (
+                            <span className="part part-ri" title="Renvoyé par la Qualité à l'ingénieur (état, la nature ne change pas)">
+                              ↺ {d.nb_retours} retours internes
+                            </span>
+                          )}
+                          {d.retour_client && (
+                            <span className="part part-cl" title={d.cause_retour_client ? `Retour client : ${d.cause_retour_client}` : "Retour client"}>
+                              👤 retour client
+                            </span>
+                          )}
                           <PastilleEchanges resume={resumes[d.id]} de={[d.ingenieur, d.ingenieur_modif]} />
                         </span>
                         <span className="block text-xs text-ink/50 whitespace-nowrap truncate max-w-[220px]">

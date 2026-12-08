@@ -681,3 +681,9 @@ button.carte-kpi:hover { transform: translateY(-2px); }
   body.menu-replie .menu-bas { height: 110px; }
   body.menu-replie .menu-replier { transform: rotate(180deg); }
 }
+
+/* v3.41 — le panneau Ingénieurs prend la hauteur de la file d'attente (plus d'espace vide) */
+@media (min-width: 1280px) {
+  .panneau-ingenieurs { contain: size; min-height: 300px; display: flex; flex-direction: column; }
+  .panneau-ingenieurs-liste { max-height: none; flex: 1 1 0; min-height: 0; }
+}

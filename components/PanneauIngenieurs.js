@@ -48,14 +48,14 @@ export default function PanneauIngenieurs({ supabase, options, dossiers, onToutV
   const connectes = lignes.filter((l) => l.connecte).length;
 
   return (
-    <aside className="card overflow-hidden">
+    <aside className="card overflow-hidden panneau-ingenieurs">
       <div className="px-4 pt-4 pb-2.5">
         <h3 className="text-[15px] font-bold flex items-center justify-between">
           Ingénieurs <span className="text-[13px] font-medium text-ink/45">{connectes} connecté(s)</span>
         </h3>
         <p className="text-xs text-ink/45 mt-1">Barres : dossiers en cours et à faire (orange : retours).</p>
       </div>
-      <div className="max-h-[440px] overflow-y-auto">
+      <div className="max-h-[440px] overflow-y-auto panneau-ingenieurs-liste">
         {lignes.map((l) => (
           <div key={l.nom} className="grid grid-cols-[auto_1fr_auto] gap-3 items-center px-4 py-2.5 border-t border-line">
             <span title={l.p.libelle}>
