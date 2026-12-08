@@ -425,16 +425,16 @@ export default function Navbar({ role, nom, onChangerPersonne, masquerHorloge })
           })}
         </nav>
         <div className="menu-bas">
-          <svg className="menu-vague-haut" viewBox="0 0 236 70" preserveAspectRatio="none" aria-hidden="true">
+          <svg className="menu-vague-haut" viewBox="0 0 236 52" preserveAspectRatio="none" aria-hidden="true">
             <defs>
               <linearGradient id="mvg" x1="0" x2="1">
-                <stop offset="0" stopColor="#3DBE5A" stopOpacity="0" />
-                <stop offset=".55" stopColor="#3DBE5A" />
+                <stop offset="0" stopColor="#3DBE5A" />
+                <stop offset=".5" stopColor="#25A6A0" />
                 <stop offset="1" stopColor="#1E63D6" />
               </linearGradient>
             </defs>
-            <path d="M0 0 H236 V8 C200 44 150 46 110 40 C70 34 30 30 0 44 Z" fill="#F7F9FE" />
-            <path d="M70 39 C120 46 190 50 236 6 L236 18 C196 54 130 54 70 39Z" fill="url(#mvg)" />
+            <path d="M0 0 H236 V10 C190 34 140 40 100 34 C60 28 25 26 0 34 Z" fill="#F7F9FE" />
+            <path d="M0 34 C25 26 60 28 100 34 C140 40 190 34 236 10 L236 20 C190 46 140 50 100 44 C60 38 25 36 0 44 Z" fill="url(#mvg)" />
           </svg>
           <div className="menu-astuce">
             <AstuceDuJour />
