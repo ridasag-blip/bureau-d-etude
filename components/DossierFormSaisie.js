@@ -4,8 +4,9 @@ import Icon from "@/components/ui/Icon";
 import { doublonAdresse } from "@/lib/beneficiaires";
 import { emailValide, siretValide, telephoneValide, formatDate } from "@/lib/constants";
 import { famille, nomBase, nomVersion, numVersion, versionSuivante } from "@/lib/versions";
+import { jourISO } from "@/lib/jour";
 
-const aujourdhui = () => new Date().toLocaleDateString("sv-SE");
+const aujourdhui = () => jourISO(new Date());
 const initial = {
   date: new Date().toISOString().slice(0, 10),
   nom_dossier: "",

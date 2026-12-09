@@ -2,6 +2,26 @@
 
 App web remplaçant le classeur `QUALITE_suivi_prod.xlsx`. Stack : **Next.js 14 + Supabase + Vercel**, identité visuelle alignée sur le logo Hill Solution (bleu `#1F6FA8` / vert `#4E9F3D`).
 
+## Version 3.44 — Saisie plus rapide, envoi des fichiers plus rapide
+
+Aucune migration.
+
+- Fichiers des dossiers : on ne lit plus la liste de **tous** les fichiers de **tous** les dossiers à chaque ouverture (et toutes les 20 s) ; seules les lignes affichées demandent leurs fichiers (100 dossiers par requête, 4 en parallèle). Corrige aussi la limite de 1 000 lignes du serveur, qui pouvait cacher les fichiers des dossiers récents.
+- Après un dépôt, seul le dossier concerné est relu.
+- Envoi des fichiers : 3 fichiers à la fois au lieu d'un par un (3 fichiers ≈ 2,5 fois plus vite), progression affichée (« Envoi 2/5 »), un seul enregistrement en base pour tout l'envoi.
+- « En direct » : quand l'équipe modifie beaucoup de dossiers, la page se recharge au plus toutes les 6 s (au lieu de chaque seconde). Quand le direct fonctionne, le rechargement de secours passe de 20 s à 2 min, et revenir sur la fenêtre ne recharge plus si c'est déjà fait.
+- Saisie : « Dossiers en cours » affiche 150 lignes, puis « Afficher plus » (comme Qualité).
+
+## Version 3.43 — performances
+
+Aucune migration.
+
+Mesuré avec 1 000 dossiers sur un poste ralenti (4×) :
+- Qualité : l'animation de « À contrôler » faisait tourner le processeur en continu (≈ 57 % au repos) ; elle utilise maintenant la carte graphique (≈ 3 %), même rendu.
+- Qualité : calcul ≈ 2 fois plus rapide (3,5 s → 1,7 s sur poste ralenti) — conversions de dates (Intl) remplacées par une fonction rapide partout (graphiques, séries, facturation, statistiques), mise en cache des dates affichées.
+- Clic sur une étape (filtre) : ≈ 40 % plus rapide.
+- Tableaux : plus d'ombre floue ni de filtre sur chaque ligne (Saisie, Qualité).
+
 ## Version 3.42 — Qualité : frise du circuit, « À contrôler » qui clignote, « Modif déjà faite »
 
 Aucune migration.

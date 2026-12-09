@@ -78,6 +78,7 @@ export default function SaisiePage() {
   const [derniereAction, setDerniereAction] = useState(null);
   const [message, setMessage] = useState(null);
   const [fileComplete, setFileComplete] = useState(false); // afficher toute la file d'attente
+  const [limiteEnCours, setLimiteEnCours] = useState(150); // lignes affichées dans « Dossiers en cours »
   // Distribution de la file : « auto » (les ingénieurs prennent eux-mêmes) ou « manuel » (attribution ici)
   const [fileMode, setFileMode] = useState("auto");
   const [config, setConfig] = useState(null);
@@ -90,8 +91,9 @@ export default function SaisiePage() {
         supabase={supabase}
         dossier={d}
         fichiers={fichiers.parDossier[d.id]}
+        demander={fichiers.demander}
         auteur={nomActif}
-        onChange={fichiers.recharger}
+        onChange={fichiers.rechargerDossier}
         desactive={fichiers.indisponible}
       />
     </td>
@@ -702,7 +704,7 @@ export default function SaisiePage() {
                 </tr>
               </thead>
               <tbody>
-                {autres.map((d) => (
+                {autres.slice(0, limiteEnCours).map((d) => (
                   <tr key={d.id} className={`cursor-pointer ligne-nature ${estModifNat(natD(d)) ? "ligne-md" : "ligne-nv"}`} onClick={() => ouvrirDossier(d)}>
                     <td className="whitespace-nowrap text-ink/60 tabular"><DateDossier dossier={d} /></td>
                     <td>
@@ -751,6 +753,13 @@ export default function SaisiePage() {
                 )}
               </tbody>
             </table>
+            {autres.length > limiteEnCours && (
+              <div className="flex justify-center py-4 border-t border-line">
+                <button className="btn-secondary" onClick={() => setLimiteEnCours((l) => l + 150)}>
+                  Afficher plus ({autres.length - limiteEnCours} restants)
+                </button>
+              </div>
+            )}
           </div>
           {dossiers.length >= 500 && (
             <p className="text-xs text-ink/45 px-5 py-2.5 border-t border-line">Les 500 derniers dossiers sont affichés. L'historique complet est dans Export.</p>

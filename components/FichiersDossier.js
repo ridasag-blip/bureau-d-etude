@@ -20,32 +20,50 @@ function taille(o) {
   return `${(o / 1024 / 1024).toFixed(1).replace(".", ",")} Mo`;
 }
 
-/** Dépose des fichiers pour un dossier (utilisé aussi à la création d'un dossier). */
-export async function deposerFichiers(supabase, dossierId, fichiers, categorie, auteur, versionDepart = 1) {
+/**
+ * Dépose des fichiers pour un dossier (utilisé aussi à la création d'un dossier).
+ * Envoi de 3 fichiers à la fois ; `progres(fait, total)` est appelé après chaque fichier.
+ */
+export async function deposerFichiers(supabase, dossierId, fichiers, categorie, auteur, versionDepart = 1, progres) {
   const erreurs = [];
-  let version = versionDepart;
-  for (const f of fichiers) {
-    if (f.size > TAILLE_MAX) {
-      erreurs.push(`${f.name} : trop lourd (max 50 Mo)`);
-      continue;
+  const total = fichiers.length;
+  let fait = 0;
+  // Numéros de version attribués à l'avance, dans l'ordre choisi (livrables)
+  let v = versionDepart;
+  const travaux = fichiers.map((f, k) => ({ f, version: categorie === "livrable" ? v++ : 1, k }));
+  const lignes = [];
+  const envoyer = async ({ f, version, k }) => {
+    try {
+      if (f.size > TAILLE_MAX) {
+        erreurs.push(`${f.name} : trop lourd (max 50 Mo)`);
+        return;
+      }
+      const chemin = `${dossierId}/${categorie}/${Date.now()}_${k}_${nomPropre(f.name)}`;
+      const { error } = await supabase.storage.from(BUCKET).upload(chemin, f, { contentType: f.type || undefined });
+      if (error) {
+        erreurs.push(`${f.name} : ${error.message}`);
+        return;
+      }
+      lignes.push({ k, ligne: { dossier_id: dossierId, categorie, nom_fichier: f.name, chemin, taille: f.size, type_mime: f.type || null, version, depose_par_nom: auteur || null } });
+    } finally {
+      fait++;
+      progres?.(fait, total);
     }
-    const chemin = `${dossierId}/${categorie}/${Date.now()}_${nomPropre(f.name)}`;
-    const { error } = await supabase.storage.from(BUCKET).upload(chemin, f, { contentType: f.type || undefined });
-    if (error) {
-      erreurs.push(`${f.name} : ${error.message}`);
-      continue;
-    }
-    const { error: e2 } = await supabase.from("dossier_fichiers").insert({
-      dossier_id: dossierId,
-      categorie,
-      nom_fichier: f.name,
-      chemin,
-      taille: f.size,
-      type_mime: f.type || null,
-      version: categorie === "livrable" ? version++ : 1,
-      depose_par_nom: auteur || null,
-    });
-    if (e2) erreurs.push(`${f.name} : ${e2.message}`);
+  };
+  let i = 0;
+  await Promise.all(
+    Array.from({ length: Math.min(3, travaux.length) }, async () => {
+      while (i < travaux.length) {
+        // eslint-disable-next-line no-await-in-loop
+        await envoyer(travaux[i++]);
+      }
+    })
+  );
+  // Un seul enregistrement pour tous les fichiers envoyés, dans l'ordre choisi
+  if (lignes.length) {
+    lignes.sort((a, b) => a.k - b.k);
+    const { error: e2 } = await supabase.from("dossier_fichiers").insert(lignes.map((l) => l.ligne));
+    if (e2) erreurs.push(`Enregistrement des fichiers : ${e2.message}`);
   }
   return erreurs;
 }
@@ -73,6 +91,7 @@ export async function telechargerFichier(supabase, f) {
 export default function FichiersDossier({ supabase, dossier, auteur, peutDeposerPieces, peutDeposerLivrables, peutSupprimer, compact = false, onChange }) {
   const [fichiers, setFichiers] = useState(null);
   const [envoi, setEnvoi] = useState(null); // categorie en cours d'envoi
+  const [progres, setProgres] = useState("");
   const [erreurs, setErreurs] = useState([]);
   const refPieces = useRef(null);
   const refLivrables = useRef(null);
@@ -97,7 +116,9 @@ export default function FichiersDossier({ supabase, dossier, auteur, peutDeposer
     if (!liste.length) return;
     setEnvoi(categorie);
     const versionDepart = (fichiers || []).filter((f) => f.categorie === "livrable").reduce((m, f) => Math.max(m, f.version), 0) + 1;
-    const errs = await deposerFichiers(supabase, dossier.id, liste, categorie, auteur, versionDepart);
+    setProgres(liste.length > 1 ? `0/${liste.length}` : "");
+    const errs = await deposerFichiers(supabase, dossier.id, liste, categorie, auteur, versionDepart, (fait, total) => setProgres(total > 1 ? `${fait}/${total}` : ""));
+    setProgres("");
     setErreurs(errs);
     setEnvoi(null);
     charger();
@@ -159,7 +180,7 @@ export default function FichiersDossier({ supabase, dossier, auteur, peutDeposer
               <>
                 <button className="btn-secondary btn-xs" data-ecriture onClick={() => ref.current?.click()} disabled={envoi === categorie}>
                   <Icon name="upload" size={12} />
-                  {envoi === categorie ? "Envoi…" : "Déposer"}
+                  {envoi === categorie ? `Envoi${progres ? " " + progres : "…"}` : "Déposer"}
                 </button>
                 <input ref={ref} type="file" multiple className="hidden" onChange={(e) => deposer(e, categorie)} />
               </>

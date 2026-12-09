@@ -710,12 +710,13 @@ button.carte-kpi:hover { transform: translateY(-2px); }
 /* À contrôler : clignote tant qu'il reste des dossiers */
 .etape-alerte { position: relative; }
 .etape-alerte .etape-chiffre { color: #C8231D !important; }
-.etape-alerte::before { content: ""; position: absolute; top: 2px; right: calc(50% - 26px); width: 11px; height: 11px; border-radius: 50%; background: #E5322D; z-index: 2; animation: v342-point 1.4s ease-out infinite; }
-.g-circuit .etape-alerte .etape-icone { animation: v342-pouls 1.4s ease-in-out infinite; }
-.groupe-ligne:not(.g-circuit .groupe-ligne) .etape-alerte { animation: v342-pouls 1.4s ease-in-out infinite; }
-@keyframes v342-pouls { 0%, 100% { box-shadow: 0 0 0 5px #fff, 0 0 0 5px rgba(229, 50, 45, .55), 0 6px 14px rgba(229, 50, 45, .2); } 50% { box-shadow: 0 0 0 5px #fff, 0 0 0 13px rgba(229, 50, 45, 0), 0 8px 22px rgba(229, 50, 45, .45); } }
-@keyframes v342-point { 0% { box-shadow: 0 0 0 0 rgba(229, 50, 45, .8); } 100% { box-shadow: 0 0 0 12px rgba(229, 50, 45, 0); } }
-@media (prefers-reduced-motion: reduce) { .etape-alerte::before, .g-circuit .etape-alerte .etape-icone { animation: none; } }
+/* animations légères : uniquement transform / opacity (gérées par la carte graphique, pas de repeinture) */
+.etape-alerte::before { content: ""; position: absolute; top: 2px; right: calc(50% - 26px); width: 11px; height: 11px; border-radius: 50%; background: #E5322D; z-index: 2; }
+.etapes-grille .etape.etape-alerte::after { content: ""; display: block !important; position: absolute; top: 2px; right: calc(50% - 26px); width: 11px; height: 11px; border-radius: 50%; background: rgba(229, 50, 45, .6); z-index: 1; animation: v342-onde 1.6s ease-out infinite; will-change: transform, opacity; pointer-events: none; }
+.g-circuit .etape-alerte .etape-icone::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; border: 3px solid rgba(229, 50, 45, .55); animation: v342-anneau 1.6s ease-out infinite; will-change: transform, opacity; pointer-events: none; }
+@keyframes v342-onde { from { transform: scale(1); opacity: .9; } to { transform: scale(2.6); opacity: 0; } }
+@keyframes v342-anneau { from { transform: scale(.92); opacity: .9; } to { transform: scale(1.35); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .etapes-grille .etape.etape-alerte::after, .g-circuit .etape-alerte .etape-icone::after { animation: none; display: none !important; } }
 .g-vues .groupe-ligne { grid-template-columns: 1fr 1fr; }
 @media (min-width: 1280px) {
   .etapes-grille { display: grid; grid-template-columns: minmax(0, 4.1fr) minmax(0, 4.9fr) minmax(0, 1.6fr); align-items: stretch; }
@@ -732,3 +733,8 @@ button.carte-kpi:hover { transform: translateY(-2px); }
   @media (max-height: 720px) { .menu-bas { height: 70px; } }
 }
 @media (max-width: 1279px) { .g-vues .groupe-ligne { grid-template-columns: repeat(2, minmax(0, 170px)); } }
+
+/* v3.43 — performances : pas d'ombre floue ni de filtre sur chaque ligne des grands tableaux */
+.table .nature-nv, .table .nature-md { box-shadow: none; }
+.ligne-nature:hover { filter: none; }
+.ligne-nature:hover td { background-color: rgba(31, 95, 224, .035); }

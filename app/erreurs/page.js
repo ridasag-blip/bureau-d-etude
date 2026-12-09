@@ -10,6 +10,7 @@ import { serieCompte, ecartHier } from "@/lib/series";
 import { EcranChargement, EcranErreurProfil } from "@/components/ui/Screens";
 import { useAppData } from "@/lib/useAppData";
 import { useIngenieurSelectionne, useValidateurSelectionne } from "@/lib/useNomSelectionne";
+import { jourISO } from "@/lib/jour";
 
 /**
  * Bibliothèque des erreurs : chiffres des retours et classement des causes les plus fréquentes.
@@ -70,7 +71,7 @@ export default function ErreursPage() {
         />
 
         {(() => {
-          const mois = new Date().toLocaleDateString("sv-SE").slice(0, 7);
+          const mois = jourISO(new Date()).slice(0, 7);
           const duMois = filtres.filter((r) => String(r.created_at || "").slice(0, 7) === mois);
           const serie = serieCompte(filtres, "created_at");
           const ec = ecartHier(serie);

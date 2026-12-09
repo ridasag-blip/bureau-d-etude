@@ -36,6 +36,7 @@ import { couleurEtat } from "@/lib/couleurs";
 import { enregistrerEvenement, annulerAction, instantane } from "@/lib/actions";
 import { heuresTraitement, heuresTraitementFini, figerTemps } from "@/lib/tempsTraitement";
 import { attribuerAutomatiquement, equipeDuClient } from "@/lib/dispatch";
+import { jourISO } from "@/lib/jour";
 
 const ETATS_CIRCUIT = [S.FILE, S.ASSIGNE, S.EN_COURS, S.ATTENTE_INFO, S.A_CONTROLER, S.VERIF, S.VALIDE, S.PAS_DE_MODIF];
 const ETATS_TERMINES = [S.VALIDE, "Dossier vérifié", S.PAS_DE_MODIF, "Annulé", "Suspendue"];
@@ -339,7 +340,7 @@ export default function QualitePage() {
       dernier_retour_type: type,
       date_assignation: maintenant,
       date_verification: null,
-      date_nouvelle_modification: new Date().toLocaleDateString("sv-SE"), // le dossier apparaît à la date de ce retour
+      date_nouvelle_modification: jourISO(new Date()), // le dossier apparaît à la date de ce retour
       ingenieur_modif: form.reassigner || null,
       nb_retours: (d.nb_retours || 0) + 1,
       ...(type === "client"
@@ -1212,8 +1213,9 @@ export default function QualitePage() {
                             supabase={supabase}
                             dossier={d}
                             fichiers={fichiers.parDossier[d.id]}
+                            demander={fichiers.demander}
                             auteur={nomActif}
-                            onChange={fichiers.recharger}
+                            onChange={fichiers.rechargerDossier}
                             desactive={fichiers.indisponible}
                             sansInserer
                           />

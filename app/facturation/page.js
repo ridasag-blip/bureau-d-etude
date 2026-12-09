@@ -1,4 +1,5 @@
 "use client";
+import { jourISO } from "@/lib/jour";
 export const dynamic = "force-dynamic";
 
 import { useEffect, useMemo, useState } from "react";
@@ -30,7 +31,7 @@ const ONGLETS = [
   ["historique", "Factures enregistrées", "history"],
   ["parametres", "Paramètres de facturation", "settings"],
 ];
-const aujourdhui = () => new Date().toLocaleDateString("sv-SE");
+const aujourdhui = () => jourISO(new Date());
 const debutJour = (iso) => new Date(`${iso}T00:00:00`).toISOString();
 const finJour = (iso) => new Date(`${iso}T23:59:59.999`).toISOString();
 

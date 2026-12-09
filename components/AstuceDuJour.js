@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabaseClient";
+import { jourISO } from "@/lib/jour";
 
 // Conseils généraux, toujours disponibles (complétés par les vraies causes de retour du mois).
 const GENERALES = [
@@ -29,7 +30,7 @@ async function chargerRetours() {
 }
 
 function construire(retours) {
-  const mois = new Date().toLocaleDateString("sv-SE").slice(0, 7);
+  const mois = jourISO(new Date()).slice(0, 7);
   const compte = {};
   for (const r of retours) if (r.cause && String(r.created_at || "").slice(0, 7) === mois) compte[r.cause] = (compte[r.cause] || 0) + 1;
   const rangs = ["1re", "2e", "3e"];

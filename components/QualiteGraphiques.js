@@ -1,7 +1,8 @@
 "use client";
 import Icon from "@/components/ui/Icon";
+import { jourISO } from "@/lib/jour";
 
-const auj = () => new Date().toLocaleDateString("sv-SE");
+const auj = () => jourISO(new Date());
 
 function Barres({ lignes, vide }) {
   if (!lignes.length) return <p className="px-4 pb-4 text-sm text-ink/45">{vide}</p>;
@@ -33,7 +34,7 @@ export default function QualiteGraphiques({ dossiers, verifications, moi = "", s
   for (const d of dossiers) {
     if (!d.date_soumission) continue;
     const dt = new Date(d.date_soumission);
-    if (dt.toLocaleDateString("sv-SE") !== jour) continue;
+    if (jourISO(dt) !== jour) continue;
     const h = Math.min(18, Math.max(8, dt.getHours()));
     parHeure[h] += 1;
   }
@@ -60,7 +61,7 @@ export default function QualiteGraphiques({ dossiers, verifications, moi = "", s
   const parPersonne = {}; // { nom: { jour: {a, v}, mois: {a, v} } }
   for (const v of liste) {
     if (!v.par || !v.date) continue;
-    const j = new Date(v.date).toLocaleDateString("sv-SE");
+    const j = jourISO(new Date(v.date));
     const k = cle(v.par);
     const p = (parPersonne[k] = parPersonne[k] || { nom: v.par, jour: { a: 0, v: 0 }, mois: { a: 0, v: 0 } });
     for (const [periode, ok] of [["jour", j === jour], ["mois", j.slice(0, 7) === mois]]) {
