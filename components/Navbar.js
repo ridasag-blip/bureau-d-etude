@@ -12,6 +12,7 @@ import { useTempsReel, EVT_DOSSIERS } from "@/lib/useTempsReel";
 import HorlogeDigitale from "@/components/HorlogeDigitale";
 import { changerPhoto, retirerPhoto } from "@/lib/avatars";
 import AstuceDuJour from "@/components/AstuceDuJour";
+import { viderCacheAppData } from "@/lib/useAppData";
 
 const LINKS = [
   { href: "/saisie", label: "Saisie", icone: "pencil", roles: ["admin", "qualite", "lecteur"] },
@@ -202,6 +203,7 @@ export default function Navbar({ role, nom, onChangerPersonne, masquerHorloge })
 
   async function seDeconnecter() {
     const supabase = createClient();
+    viderCacheAppData();
     await supabase.auth.signOut();
     router.push("/login");
   }

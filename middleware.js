@@ -103,8 +103,15 @@ export async function middleware(request) {
 
 export const config = {
   matcher: [
-    // Exclut aussi les fichiers statiques (logo, icône…) : sinon, avant connexion,
-    // ils étaient redirigés vers /login et le logo apparaissait cassé.
-    "/((?!_next/static|_next/image|favicon.ico|api|.*\\.(?:png|jpg|jpeg|svg|ico|webp)$).*)",
+    {
+      // Exclut aussi les fichiers statiques (logo, icône…) : sinon, avant connexion,
+      // ils étaient redirigés vers /login et le logo apparaissait cassé.
+      source: "/((?!_next/static|_next/image|favicon.ico|api|.*\\.(?:png|jpg|jpeg|svg|ico|webp)$).*)",
+      // Les préchargements des liens du menu ne repassent pas par le contrôle (il a lieu à l'ouverture réelle de la page)
+      missing: [
+        { type: "header", key: "next-router-prefetch" },
+        { type: "header", key: "purpose", value: "prefetch" },
+      ],
+    },
   ],
 };

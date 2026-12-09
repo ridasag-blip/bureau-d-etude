@@ -2,6 +2,15 @@
 
 App web remplaçant le classeur `QUALITE_suivi_prod.xlsx`. Stack : **Next.js 14 + Supabase + Vercel**, identité visuelle alignée sur le logo Hill Solution (bleu `#1F6FA8` / vert `#4E9F3D`).
 
+## Version 3.45 — ouverture des pages plus rapide
+
+Aucune migration.
+
+- Le profil et les listes des Paramètres sont gardés en mémoire pendant la session : changer de page via le menu s'affiche tout de suite (≈ 0,1 s au lieu de ≈ 0,9 s avec 200 ms de réseau), puis se met à jour en arrière-plan. Le cache est vidé à la déconnexion.
+- Profil et listes lus en même temps (au lieu de l'un après l'autre) ; la session est lue sur le poste (le serveur a déjà vérifié la connexion).
+- Le contrôle d'accès côté serveur ne tourne plus pour les préchargements des liens du menu (il continue à chaque ouverture réelle de page).
+- Mesuré (200 ms de réseau simulé) : 1re ouverture de Saisie 2,1 s → 1,5 s ; actualisation (F5) 1,9 s → 0,6 s.
+
 ## Version 3.44 — Saisie plus rapide, envoi des fichiers plus rapide
 
 Aucune migration.
