@@ -9,6 +9,7 @@ import HistoriqueComplet from "@/components/HistoriqueComplet";
 import VueCalendrier from "@/components/VueCalendrier";
 import FicheBeneficiaire from "@/components/FicheBeneficiaire";
 import FichiersDossier from "@/components/FichiersDossier";
+import VerificationEnvoi from "@/components/VerificationEnvoi";
 import TuilesCockpit from "@/components/TuilesCockpit";
 import { serieCompte, serieMoyenne, ecartHier } from "@/lib/series";
 import EchangesDossier, { ajouterEchange, resumeEchanges, PastilleEchanges } from "@/components/EchangesDossier";
@@ -81,6 +82,7 @@ export default function MesDossiersPage() {
   const [objectifsJour, setObjectifsJour] = useState([]);
   const [dossiersEquipeAujourdHui, setDossiersEquipeAujourdHui] = useState([]);
   const [dossierHistorique, setDossierHistorique] = useState(null);
+  const [verifEnvoi, setVerifEnvoi] = useState(null); // { d, suivant } : vérification avant envoi au contrôle
   const [commentaire, setCommentaire] = useState("");
   const [vue, setVue] = useState("liste");
   const [delaiMaxHeures, setDelaiMaxHeures] = useState(null);
@@ -229,10 +231,16 @@ export default function MesDossiersPage() {
     chargerDossiers();
   }
 
-  async function terminer(d, suivant = false) {
-    const { error } = await majDossier(supabase, d.id, { etat: S.A_CONTROLER, date_soumission: new Date().toISOString(), a_corriger: false, ...figerTemps(d) });
+  // livrableHorsApp : comment le livrable a été transmis s'il n'est pas déposé dans l'application (WhatsApp, Mail…), sinon null
+  async function terminer(d, suivant = false, livrableHorsApp = null) {
+    const champs = { etat: S.A_CONTROLER, date_soumission: new Date().toISOString(), a_corriger: false, ...figerTemps(d) };
+    let { error } = await majDossier(supabase, d.id, { ...champs, livrable_hors_app: livrableHorsApp });
+    // Sans la migration V39, la colonne n'existe pas : on envoie quand même (l'info reste dans les échanges)
+    if (error && /livrable_hors_app/.test(error.message || "")) ({ error } = await majDossier(supabase, d.id, champs));
     if (error) return alert("Action impossible : " + error.message);
+    setVerifEnvoi(null);
     const evt = await enregistrerEvenement(supabase, d.id, "soumission_verification", { nom });
+    if (livrableHorsApp) await ajouterEchange(supabase, d.id, nom, `📎 Livrable transmis hors application : ${livrableHorsApp}`);
     if (commentaire.trim()) await ajouterEchange(supabase, d.id, nom, commentaire);
     memoriser(d, "Envoyé au contrôle", evt);
     setCommentaire("");
@@ -723,10 +731,10 @@ export default function MesDossiersPage() {
                         Corrigé, je valide
                       </button>
                     )}
-                    <button className="btn-secondary" onClick={() => terminer(enCours, false)} title="Envoie au contrôle sans prendre de nouveau dossier (pause, fin de journée)">
+                    <button className="btn-secondary" onClick={() => setVerifEnvoi({ d: enCours, suivant: false })} title="Envoie au contrôle sans prendre de nouveau dossier (pause, fin de journée)">
                       Terminé, je m'arrête
                     </button>
-                    <button className="btn-primary" onClick={() => terminer(enCours, true)}>
+                    <button className="btn-primary" onClick={() => setVerifEnvoi({ d: enCours, suivant: true })}>
                       <Icon name="send" size={15} />
                       Terminé, suivant
                     </button>
@@ -766,7 +774,7 @@ export default function MesDossiersPage() {
                           ? "Aucun autre dossier ne t'est attribué pour l'instant."
                           : "Le prochain dossier de tes fiches sera pris dans la file."}
                     </p>
-                    <button className="btn-primary w-full" onClick={() => terminer(enCours, true)}>
+                    <button className="btn-primary w-full" onClick={() => setVerifEnvoi({ d: enCours, suivant: true })}>
                       Terminé, prendre le suivant
                     </button>
                   </div>
@@ -885,6 +893,14 @@ export default function MesDossiersPage() {
         )}
       </main>
 
+      {verifEnvoi && (
+        <VerificationEnvoi
+          supabase={supabase}
+          dossier={verifEnvoi.d}
+          onAnnuler={() => setVerifEnvoi(null)}
+          onEnvoyer={(livrableHorsApp) => terminer(verifEnvoi.d, verifEnvoi.suivant, livrableHorsApp)}
+        />
+      )}
       {dossierHistorique && (
         <HistoriqueComplet supabase={supabase} dossier={dossierHistorique} onFermer={() => setDossierHistorique(null)} />
       )}

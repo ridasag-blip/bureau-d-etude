@@ -7,6 +7,7 @@ import Navbar from "@/components/Navbar";
 import HistoriqueComplet from "@/components/HistoriqueComplet";
 import FicheBeneficiaire from "@/components/FicheBeneficiaire";
 import FichiersDossier from "@/components/FichiersDossier";
+import { PastilleLivrableHorsApp } from "@/components/VerificationEnvoi";
 import PastilleNature, { estModifNat } from "@/components/PastilleNature";
 import TuilesCockpit from "@/components/TuilesCockpit";
 import QualiteGraphiques from "@/components/QualiteGraphiques";
@@ -618,6 +619,12 @@ export default function QualitePage() {
         <div className="flex-1 overflow-y-auto">
           <section className="px-5 py-4 border-b border-line">
             <h3 className="text-[15px] font-bold mb-2.5">Pièces et livrables</h3>
+            {d.livrable_hors_app && (
+              <p className="note-livrable">
+                <PastilleLivrableHorsApp valeur={d.livrable_hors_app} />
+                <span>L'ingénieur a indiqué avoir transmis le livrable hors de l'application.</span>
+              </p>
+            )}
             <FichiersDossier
               key={"f" + d.id}
               supabase={supabase}
@@ -627,7 +634,7 @@ export default function QualitePage() {
               peutDeposerLivrables={false}
               peutSupprimer
               compact
-              onChange={fichiers.recharger}
+              onChange={() => fichiers.rechargerDossier(d.id)}
             />
           </section>
           <section className="px-5 py-4 border-b border-line">
@@ -1174,6 +1181,7 @@ export default function QualitePage() {
                               ↺ {d.nb_retours} retours internes
                             </span>
                           )}
+                          {d.livrable_hors_app && [S.A_CONTROLER, S.VERIF].includes(d.etat) && <PastilleLivrableHorsApp valeur={d.livrable_hors_app} />}
                           {d.retour_client && (
                             <span className="part part-cl" title={d.cause_retour_client ? `Retour client : ${d.cause_retour_client}` : "Retour client"}>
                               👤 retour client

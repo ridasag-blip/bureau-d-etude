@@ -2,6 +2,15 @@
 
 App web remplaçant le classeur `QUALITE_suivi_prod.xlsx`. Stack : **Next.js 14 + Supabase + Vercel**, identité visuelle alignée sur le logo Hill Solution (bleu `#1F6FA8` / vert `#4E9F3D`).
 
+## Version 3.46 — vérification avant envoi au contrôle
+
+**Migration : exécuter `supabase/migration_workflow_v39.sql` (après V38).** Sans elle, l'envoi fonctionne et l'information reste dans les échanges, mais le badge n'apparaît pas à la Qualité.
+
+- Mes dossiers : « Terminé, suivant », « Terminé, je m'arrête » et « Terminé, prendre le suivant » ouvrent une vérification avant l'envoi. **Rien n'est bloquant** : l'ingénieur voit les points d'attention puis envoie.
+- Points vérifiés : livrable déposé, pièces reçues déposées, dernier retour du dossier (cause à corriger), fiche hors habilitation, bénéficiaire déjà présent sur la même fiche, 1re cause de retour de la fiche ce mois (lien vers la Bibliothèque).
+- Livrable absent : l'ingénieur indique en un clic comment il l'a transmis — WhatsApp, Mail, « Je le dépose après » ou Autre (texte libre). L'information est ajoutée aux échanges du dossier.
+- Qualité : badge vert « 📱 Livrable par WhatsApp » (ou mail…) sur la ligne du dossier à contrôler, et rappel en haut des fichiers dans le panneau de contrôle.
+
 ## Version 3.45 — ouverture des pages plus rapide
 
 Aucune migration.
